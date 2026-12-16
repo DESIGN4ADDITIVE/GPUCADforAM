@@ -33,8 +33,8 @@ LIBRARIES :=
 ################################################################################
 
 # MakeFile include to help find Vulkan SDK and dependencies
-VULKAN_HEADER := /usr/include
-VULKAN_SDK_LIB := /usr/lib/x86_64-linux-gnu 
+VULKAN_HEADER := ~/Downloads/vulkansdk-linux-x86_64-1.4.363.1/1.4.363.1/x86_64/bin
+VULKAN_SDK_LIB := ~/Downloads/vulkansdk-linux-x86_64-1.4.363.1/1.4.363.1/x86_64/lib
 # Vulkan specific libraries
 ifeq ($(TARGET_OS),linux)
 
@@ -47,7 +47,7 @@ CURRENT_SM := 89
 
 GENCODE_FLAGS += -gencode arch=compute_$(CURRENT_SM),code=compute_$(CURRENT_SM)
 
-ALL_CCFLAGS += --std=c++14 --threads 0 
+ALL_CCFLAGS += --std=c++20 --threads 0 
 LIBRARIES += -lcufft
 
 BUILDDIR = build
@@ -253,7 +253,6 @@ run: build
 	./bin/GPUCADforAM
 
 
-
 clean:
 	rm -f src/shaders/*.spv
 	rm -f src/shaders/*/*.spv
@@ -281,3 +280,15 @@ clean:
 
 
 
+### After Generating Executable ###
+SHELL = /bin/bash
+### Without debugging Vulkan layer ###
+test:
+	source ~/Downloads/vulkansdk-linux-x86_64-1.4.363.1/1.4.363.1/setup-env.sh && \
+	cd bin && \
+	./GPUCADforAM &> log.txt
+### With debugging Vulkan layer ###
+debug:
+	source ~/Downloads/vulkansdk-linux-x86_64-1.4.363.1/1.4.363.1/setup-env.sh && \
+	cd bin && \
+	./GPUCADforAM true &> log_debug.txt

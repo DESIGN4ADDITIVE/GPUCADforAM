@@ -371,7 +371,7 @@ ImguiApp::ImguiApp()
  {
 
     ImGui::SeparatorText("Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float c_x = 0.0;
     ImGui::InputFloat("x1", &c_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -379,7 +379,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = c_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float c_y = 0.0;
     ImGui::InputFloat("y1", &c_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -387,7 +387,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = c_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+  
     static float c_z = 0.0;
     ImGui::InputFloat("z1", &c_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -402,7 +402,7 @@ ImguiApp::ImguiApp()
     static bool thik = false;
     static bool thik_ax = false;
     static float rad = 5.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+  
     ImGui::SliderFloat("Sphere Radius", &rad,2, 100, "%.0f");
     rad1 = ImGui::IsItemActive();
 
@@ -415,7 +415,7 @@ ImguiApp::ImguiApp()
     {
         ImGui::NewLine();
         static float thick = 2.0f;
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+        
         ImGui::SliderFloat("Wall Thickness ", &thick,1, 20, "%.0f");
         thik = ImGui::IsItemActive();  
     
@@ -425,6 +425,8 @@ ImguiApp::ImguiApp()
     
         }
     }
+
+    ImGui::PopItemWidth();
  }
 
 
@@ -433,7 +435,7 @@ ImguiApp::ImguiApp()
  {
     
     ImGui::SeparatorText("Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float c_x = 0.0;
     ImGui::InputFloat("x1", &c_x, 0.5f, 5.0f, "%.1f");
     if(ImGui::IsItemActive())
@@ -441,7 +443,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = c_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    
     static float c_y = 0.0;
     ImGui::InputFloat("y1", &c_y, 0.5f, 5.0f, "%.1f");
     if(ImGui::IsItemActive())
@@ -449,7 +451,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = c_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float c_z = 0.0;
     ImGui::InputFloat("z1", &c_z, 0.5f, 5.0f, "%.1f");
     if(ImGui::IsItemActive())
@@ -473,12 +475,12 @@ ImguiApp::ImguiApp()
     static bool thik = false;
     static bool thik_ax = false;
     static float rad = 20.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+  
     ImGui::SliderFloat("Radius", &rad,1, 150, "%.0f");
     rad1 = ImGui::IsItemActive();
 
     static float thick_axial = 45.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Thickness Axial", &thick_axial,0, 150 , "%.0f");
     thik_ax = ImGui::IsItemActive();  
     if(rad1 || thik_ax )
@@ -491,7 +493,7 @@ ImguiApp::ImguiApp()
     if(ImguiApp::cylind_disc_selected)
     {
         static float thick = 2.0f;
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
         ImGui::SliderFloat("Thickness Radial", &thick,0, 150, "%.0f");
         thik = ImGui::IsItemActive(); 
         if(thik)
@@ -500,6 +502,9 @@ ImguiApp::ImguiApp()
         
         } 
     }
+
+    ImGui::PopItemWidth();
+
  }
 
 
@@ -508,7 +513,7 @@ ImguiApp::ImguiApp()
 
 
     ImGui::SeparatorText("Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float c_x = 0.0;
     ImGui::InputFloat("x1", &c_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -516,7 +521,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = c_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float c_y = 0.0;
     ImGui::InputFloat("y1", &c_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -524,7 +529,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = c_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float c_z = 0.0;
     ImGui::InputFloat("z1", &c_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -537,19 +542,19 @@ ImguiApp::ImguiApp()
     static bool zz_yaw = false;
 
     ImGui::SeparatorText("Angle");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.57);
     static float x_roll = 0.0;
     ImGui::SliderFloat("roll", &x_roll, -180.0f, 180.0f, "%.0f");
     xx_roll = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+  
     static float y_pitch = 0.0;
     ImGui::SliderFloat("pitch", &y_pitch, -180.0f, 180.0f, "%.0f");
     yy_pitch = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float z_yaw = 0.0;
     ImGui::SliderFloat("yaw", &z_yaw, -180.0f, 180.0f, "%.0f");
     zz_yaw = ImGui::IsItemActive();
@@ -569,15 +574,15 @@ ImguiApp::ImguiApp()
 
     
     static float x_1 = 5.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SliderFloat("x_width", &x_1,1, 150, "%.0f");
     x_wid = ImGui::IsItemActive();
     static float y_1 = 2.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("y_width ", &y_1,1, 150, "%.0f");
     y_wid = ImGui::IsItemActive();  
     static float z_1 = 4.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("z_width ", &z_1,1, 150, "%.0f");
     z_wid = ImGui::IsItemActive(); 
     if(x_wid || y_wid || z_wid )
@@ -593,7 +598,7 @@ ImguiApp::ImguiApp()
         ImGui::SeparatorText("Thickness");
         static bool cu_thick = false;
         static float c_t = 2.0f;
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+     
         ImGui::SliderFloat("thickness", &c_t,1, 50, "%.0f");
         cu_thick = ImGui::IsItemActive();
         if(cu_thick)
@@ -601,6 +606,8 @@ ImguiApp::ImguiApp()
             ImguiApp::cu_sh_thick = c_t;
         }
     }
+
+    ImGui::PopItemWidth();
 
  }
 
@@ -610,7 +617,7 @@ ImguiApp::ImguiApp()
 
 
     ImGui::SeparatorText("Torus Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float c_x = 0.0;
     ImGui::InputFloat("x1", &c_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -618,7 +625,6 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = c_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float c_y = 0.0;
     ImGui::InputFloat("y1", &c_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -626,7 +632,6 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = c_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float c_z = 0.0;
     ImGui::InputFloat("z1", &c_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -641,19 +646,19 @@ ImguiApp::ImguiApp()
     static bool zz_yaw = false;
 
     ImGui::SeparatorText("Angle");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.57);
     static float x_roll = 0.0;
     ImGui::SliderFloat("roll", &x_roll, -180.0f, 180.0f, "%.0f");
     xx_roll = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    
     static float y_pitch = 0.0;
     ImGui::SliderFloat("pitch", &y_pitch, -180.0f, 180.0f, "%.0f");
     yy_pitch = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float z_yaw = 0.0;
     ImGui::SliderFloat("yaw", &z_yaw, -180.0f, 180.0f, "%.0f");
     zz_yaw = ImGui::IsItemActive();
@@ -669,11 +674,11 @@ ImguiApp::ImguiApp()
     static bool C_rad = false;
 
     static float Tor_rad = 5.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SliderFloat("Torus Radius", &Tor_rad,1, 100, "%.0f");
     T_rad = ImGui::IsItemActive();
     static float Cir_rad = 2.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Circle Radius ", &Cir_rad,1, 5, "%.0f");
     C_rad = ImGui::IsItemActive();  
     
@@ -690,7 +695,7 @@ ImguiApp::ImguiApp()
  {
 
     ImGui::SeparatorText("Cone Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float co_x = 0.0;
     ImGui::InputFloat("x1", &co_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -698,7 +703,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = co_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_y = 0.0;
     ImGui::InputFloat("y1", &co_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -706,7 +711,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = co_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_z = 0.0;
     ImGui::InputFloat("z1", &co_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -719,19 +724,19 @@ ImguiApp::ImguiApp()
     static bool cone_yaw = false;
 
     ImGui::SeparatorText("Angle");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.57);
     static float conx_roll = 0.0;
     ImGui::SliderFloat("roll", &conx_roll, -180.0f, 180.0f, "%.0f");
     cone_roll = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float cony_pitch = 0.0;
     ImGui::SliderFloat("pitch", &cony_pitch, -180.0f, 180.0f, "%.0f");
     cone_pitch = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float conz_yaw = 0.0;
     ImGui::SliderFloat("yaw", &conz_yaw, -180.0f, 180.0f, "%.0f");
 
@@ -749,11 +754,11 @@ ImguiApp::ImguiApp()
     static bool co_hei = false;
 
     static float cone_rad = 3.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SliderFloat("Base Radius", &cone_rad,1, 100, "%.0f");
     co_rad = ImGui::IsItemActive();
     static float cone_hei = 6.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Cone Height ", &cone_hei,1, 100, "%.0f");
     co_hei = ImGui::IsItemActive();  
     
@@ -763,6 +768,8 @@ ImguiApp::ImguiApp()
         ImguiApp::cone_height = cone_hei;
     }
 
+    ImGui::PopItemWidth();
+
  }
 
 
@@ -770,7 +777,7 @@ ImguiApp::ImguiApp()
  {
 
     ImGui::SeparatorText("Cone Frustum Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float co_x = 0.0;
     ImGui::InputFloat("x1", &co_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -778,7 +785,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = co_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_y = 0.0;
     ImGui::InputFloat("y1", &co_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -786,7 +793,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = co_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_z = 0.0;
     ImGui::InputFloat("z1", &co_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -799,19 +806,19 @@ ImguiApp::ImguiApp()
     static bool cone_yaw = false;
 
     ImGui::SeparatorText("Angle");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.57);
     static float conx_roll = 0.0;
     ImGui::SliderFloat("roll", &conx_roll, -180.0f, 180.0f, "%.0f");
     cone_roll = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float cony_pitch = 0.0;
     ImGui::SliderFloat("pitch", &cony_pitch, -180.0f, 180.0f, "%.0f");
     cone_pitch = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float conz_yaw = 0.0;
     ImGui::SliderFloat("yaw", &conz_yaw, -180.0f, 180.0f, "%.0f");
 
@@ -832,18 +839,18 @@ ImguiApp::ImguiApp()
     static float cone_rad_top = 3.0f;
     static float cone_rad_bottom = 6.0f;
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SliderFloat("Top Radius", &cone_rad_top,1, 100, "%.0f");
     co_rad_top = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Bottom Radius", &cone_rad_bottom,1, 100, "%.0f");
     co_rad_bottom = ImGui::IsItemActive();
 
     ImGui::NewLine();
     static float cone_hei = 6.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Cone Frustum Height ", &cone_hei,1, 100, "%.0f");
     co_hei = ImGui::IsItemActive();  
     
@@ -854,6 +861,8 @@ ImguiApp::ImguiApp()
         ImguiApp::cone_frustum_height = cone_hei;
     }
 
+    ImGui::PopItemWidth();
+
  }
 
 
@@ -861,7 +870,7 @@ ImguiApp::ImguiApp()
  {
 
     ImGui::SeparatorText("Pyramid Frustum Center");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float co_x = 0.0;
     ImGui::InputFloat("x1", &co_x, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -869,7 +878,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.x = co_x;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_y = 0.0;
     ImGui::InputFloat("y1", &co_y, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -877,7 +886,7 @@ ImguiApp::ImguiApp()
         ImguiApp::center.y = co_y;
     }
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float co_z = 0.0;
     ImGui::InputFloat("z1", &co_z, 1.0f, 5.0f, "%.0f");
     if(ImGui::IsItemActive())
@@ -890,19 +899,19 @@ ImguiApp::ImguiApp()
     static bool cone_yaw = false;
 
     ImGui::SeparatorText("Angle");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.57);
     static float conx_roll = 0.0;
     ImGui::SliderFloat("roll", &conx_roll, -180.0f, 180.0f, "%.0f");
     cone_roll = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+  
     static float cony_pitch = 0.0;
     ImGui::SliderFloat("pitch", &cony_pitch, -180.0f, 180.0f, "%.0f");
     cone_pitch = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.57);
+
     static float conz_yaw = 0.0;
     ImGui::SliderFloat("yaw", &conz_yaw, -180.0f, 180.0f, "%.0f");
 
@@ -934,27 +943,27 @@ ImguiApp::ImguiApp()
 
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SliderFloat("X top ", &py_x_wid_top,1, 100, "%.0f");
     py_x_top = ImGui::IsItemActive();
     
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+ 
     ImGui::SliderFloat("X base ", &py_x_wid_base,1, 100, "%.0f");
     py_x_base = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+   
     ImGui::SliderFloat("Z top ", &py_z_wid_top,1, 100, "%.0f");
     py_z_top = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+  
     ImGui::SliderFloat("Z base ", &py_z_wid_base,1, 100, "%.0f");
     py_z_base = ImGui::IsItemActive();
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     ImGui::SliderFloat("Y Height ", &py_y_height,1, 100, "%.0f");
     py_hei = ImGui::IsItemActive();  
     
@@ -968,11 +977,13 @@ ImguiApp::ImguiApp()
         ImguiApp::pyramid_frustum_height = py_y_height;
     }
 
+    ImGui::PopItemWidth();
+
  }
 
  void ImguiApp::show_execute_topo(bool *execute_setting, bool *execute_signal, bool *execute_done )
  {
-    ImGui::Begin("EXECUTE OPTIMISE", execute_setting); 
+    ImGui::Begin("EXECUTE OPTIMISE", execute_setting, ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     static int execute_code_num = 0;
@@ -1200,7 +1211,7 @@ ImguiApp::ImguiApp()
 
  void ImguiApp::show_execute_lattice(bool *execute_lattice, bool *execute_signal, bool *execute_done )
  {
-    ImGui::Begin("EXECUTE SETTINGS", execute_lattice); 
+    ImGui::Begin("EXECUTE SETTINGS", execute_lattice,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     static int execute_lattice_num = 0;
@@ -1255,14 +1266,16 @@ ImguiApp::ImguiApp()
 
 void ImguiApp::show_grid_settings(bool *grid_setting, bool vulkan_buffer_created, ImVec4 clear_color)
 {
-    ImGui::Begin("GRID SETTINGS", grid_setting); 
+    ImGui::Begin("GRID SETTINGS", grid_setting,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     ImGui::SetWindowCollapsed(true,2);
     ImGui::Text("3D GRID SPECIFICATIONS");
 
+
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::SeparatorText("Enter Grid Dimension");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    
 
     static int grid_type;
     ImGui::RadioButton("UNIFORM_GRID", &grid_type, 0);
@@ -1272,19 +1285,19 @@ void ImguiApp::show_grid_settings(bool *grid_setting, bool vulkan_buffer_created
     static int grid_x = 64;
     static int grid_y = 32;
     static int grid_z = 16;
-
+    
     if(grid_type == 0)
     {
 
+        
         ImGui::InputInt("Enter Grid Dimension ", &i0,1,8);
         grid_value = i0;
-
-
         ImguiApp::bounding_box_grid = false;
         ImguiApp::uniform_grid = true;
     }
     else if(grid_type == 1)
     {
+
         ImGui::InputInt("Dim X", &grid_x,1,8);
         ImGui::InputInt("Dim Y", &grid_y,1,8);
         ImGui::InputInt("Dim Z", &grid_z,1,8);
@@ -1295,10 +1308,10 @@ void ImguiApp::show_grid_settings(bool *grid_setting, bool vulkan_buffer_created
 
     }
 
-
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float f0 = 1.0f;
     ImGui::InputFloat("Grid Spacing", &f0, 0.1f, 1.0f, "%.2f");
+
+    ImGui::PopItemWidth();
 
     static int initialise_grid_num = 0;
 
@@ -1432,20 +1445,17 @@ void ImguiApp::show_background_color_settings(bool *background_color, ImVec4& cl
     ImGui::SetWindowCollapsed(true,2);
     ImGui::Text("BACKGROUND COLOR");
 
-    
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.8);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.8);
     ImGui::NewLine();
     static float  r0 = 0.148f;
     ImGui::SliderFloat("Red ", &r0, 0.0f, 1.0f, "%.3f");
     clear_color.x = r0;
     
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.8);
     ImGui::NewLine();
     static float  g0 = 0.148f;
     ImGui::SliderFloat("Green ", &g0, 0.0f, 1.0f, "%.3f");
     clear_color.y = g0;
     
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.8);
     ImGui::NewLine();
     static float  b0 = 0.148f;
     ImGui::SliderFloat("Blue ", &b0, 0.0f, 1.0f, "%.3f");
@@ -1456,14 +1466,14 @@ void ImguiApp::show_background_color_settings(bool *background_color, ImVec4& cl
     // static float  al_0 = 0.392f;
     // ImGui::SliderFloat("Alpha ", &al_0, 0.0f, 1.0f, "%.3f");
     // clear_color.w = al_0;
-    
+    ImGui::PopItemWidth();
 
     ImGui::End();
 }
 void ImguiApp::show_view_settings(bool *view_setting, bool *shift, bool *reset, bool *show_grid, bool *show_mesh)
 {
     
-    ImGui::Begin("VIEW SETTINGS", view_setting); 
+    ImGui::Begin("VIEW SETTINGS", view_setting,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     ImGui::SetWindowCollapsed(true,2);
@@ -1546,18 +1556,17 @@ void ImguiApp::show_3dcam_settings()
     static float x_cam = 0.0f;
     static float y_cam = 0.0f;
     static float z_cam = 0.0f;
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.865);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.865);
     ImGui::SliderFloat("x",&x_cam,0.0f,360.0f,"%.1f");
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.865);
     ImGui::SliderFloat("y",&y_cam,0.0f,360.0f,"%.1f");
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.865);
     ImGui::SliderFloat("z",&z_cam,0.0f,360.0f,"%.2f");
 
- 
+    ImGui::PopItemWidth();
+
     ImguiApp::camera_rot.x = x_cam * (M_PI/ 180.0f);
     ImguiApp::camera_rot.y = y_cam * (M_PI/ 180.0f);
     ImguiApp::camera_rot.z = z_cam * (M_PI/ 180.0f);
@@ -1569,7 +1578,7 @@ void ImguiApp::show_3dcam_settings()
 void ImguiApp::show_select_load_structure(bool* window)
 {
     
-    ImGui::Begin("STRUCTURAL LOAD",window); 
+    ImGui::Begin("STRUCTURAL LOAD",window,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     ImGui::SetWindowCollapsed(true,2);
@@ -1585,7 +1594,7 @@ void ImguiApp::show_select_load_structure(bool* window)
     }
 
     ImGui::SeparatorText("Loads");
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static bool show_load_group;
     static ImGuiComboFlags flags = ImGuiComboFlags_None;
     
@@ -1659,41 +1668,42 @@ void ImguiApp::show_select_load_structure(bool* window)
     ImGui::NewLine();
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float xx_vall = 0.0f;
     ImGui::SliderFloat("X Axis ", &xx_vall,-1.0, 1.0, "%.1f");
     ImguiApp::x_load_axis = xx_vall;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float yy_vall = 1.0f;
     ImGui::SliderFloat("Y Axis ", &yy_vall,-1.0, 1.0, "%.1f");
     ImguiApp::y_load_axis = yy_vall;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float zz_vall = 0.0f;
     ImGui::SliderFloat("Z Axis ", &zz_vall,-1.0, 1.0, "%.1f");
     ImguiApp::z_load_axis = zz_vall;
 
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float xx_scale = 0.2f;
     ImGui::SliderFloat("Scale X ", &xx_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_load.x = xx_scale;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+  
     static float yy_scale =0.2f;
     ImGui::SliderFloat("Scale Y ", &yy_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_load.y = yy_scale;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float zz_scale = 0.2f;
     ImGui::SliderFloat("Scale Z ", &zz_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_load.z = zz_scale;
+
+    ImGui::PopItemWidth();
 
     ImGui::NewLine();
     if(execute_load == 0)
@@ -1793,7 +1803,7 @@ void ImguiApp::show_select_load_thermal()
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.255);
     static float source_val = 0.01f;
     ImGui::InputFloat("Source  ", &source_val, 0.0f, 1.0f,"%.2f");
     ImguiApp::temp_source = source_val;
@@ -1832,29 +1842,28 @@ void ImguiApp::show_select_load_thermal()
 void ImguiApp::show_select_support_structure(bool *window)
 {
     
-    ImGui::Begin("STRUCTURAL SUPPORT",window); 
+    ImGui::Begin("STRUCTURAL SUPPORT",window,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     ImGui::SetWindowCollapsed(true,2);
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float xx_scale = 0.2f;
     ImGui::SliderFloat("Scale X ", &xx_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_support.x = xx_scale;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float yy_scale = 0.2f;
     ImGui::SliderFloat("Scale Y ", &yy_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_support.y = yy_scale;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float zz_scale = 0.2f;
     ImGui::SliderFloat("Scale Z ", &zz_scale,0.1, 2.0, "%.1f");
     ImguiApp::Inst_scale_support.z = zz_scale;
 
+    ImGui::PopItemWidth();
     ImGui::NewLine();
 
     static int execute_support = 0;
@@ -1945,7 +1954,7 @@ void ImguiApp::show_select_support_thermal()
 
     static int execute_sink = 0;
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.255);
     static float sink_val = 0.0f;
     ImGui::InputFloat("Sink  ", &sink_val, 0.0f, 1.0f,"%.2f");
     ImguiApp::temp_sink = sink_val;
@@ -1987,51 +1996,51 @@ void ImguiApp::show_selected_primitive()
 
     if(ImguiApp::cylind_selected)
     {
-        ImGui::Begin("CYLINDER PARAMETERS", &ImguiApp::cylind_selected ); 
+        ImGui::Begin("CYLINDER PARAMETERS", &ImguiApp::cylind_selected ,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     }
 
     if(ImguiApp::cylind_disc_selected)
     {
-        ImGui::Begin("CYLINDER DISC PARAMETERS", &ImguiApp::cylind_disc_selected ); 
+        ImGui::Begin("CYLINDER DISC PARAMETERS", &ImguiApp::cylind_disc_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar ); 
     }
 
     if(ImguiApp::sphere_selected)
     {
-        ImGui::Begin("SPHERE PARAMETERS", &ImguiApp::sphere_selected ); 
+        ImGui::Begin("SPHERE PARAMETERS", &ImguiApp::sphere_selected ,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     }
     if(ImguiApp::sphere_shell_selected)
     {
-        ImGui::Begin("SPHERE SHELL PARAMETERS", &ImguiApp::sphere_shell_selected ); 
+        ImGui::Begin("SPHERE SHELL PARAMETERS", &ImguiApp::sphere_shell_selected ,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     }
 
     if(ImguiApp::cuboid_selected)
     {
-        ImGui::Begin("CUBOID PARAMETERS", &ImguiApp::cuboid_selected ); 
+        ImGui::Begin("CUBOID PARAMETERS", &ImguiApp::cuboid_selected ,ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     }
 
     if(ImguiApp::cuboid_shell_selected)
     {
-        ImGui::Begin("CUBOID SHELL PARAMETERS", &ImguiApp::cuboid_shell_selected ); 
+        ImGui::Begin("CUBOID SHELL PARAMETERS", &ImguiApp::cuboid_shell_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar ); 
     }
 
     if(ImguiApp::torus_selected)
     {
-        ImGui::Begin("TORUS PARAMETERS",&ImguiApp::torus_selected);
+        ImGui::Begin("TORUS PARAMETERS",&ImguiApp::torus_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     }
 
     if(ImguiApp::cone_selected)
     {
-        ImGui::Begin("CONE PARAMETERS",&ImguiApp::cone_selected);
+        ImGui::Begin("CONE PARAMETERS",&ImguiApp::cone_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     }
 
     if(ImguiApp::cone_frustum_selected)
     {
-        ImGui::Begin("CONE FRUSTUM PARAMETERS",&ImguiApp::cone_frustum_selected);
+        ImGui::Begin("CONE FRUSTUM PARAMETERS",&ImguiApp::cone_frustum_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     }
 
     if(ImguiApp::pyramid_frustum_selected)
     {
-        ImGui::Begin("PYRAMID FRUSTUM PARAMETERS",&ImguiApp::pyramid_frustum_selected);
+        ImGui::Begin("PYRAMID FRUSTUM PARAMETERS",&ImguiApp::pyramid_frustum_selected,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     }
 
     ImGui::SetWindowPos(ImVec2(5,50));
@@ -2337,21 +2346,21 @@ void ImguiApp::show_selected_primitive()
 
 void ImguiApp::show_fea_settings()
 {
-    ImGui::Begin("FEA SETTINGS",&ImguiApp::fea_settings);
+    ImGui::Begin("FEA SETTINGS",&ImguiApp::fea_settings,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
 
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     ImGui::NewLine();
     if(ImguiApp::structural)
     {
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+        
         static float fea_0 = 1.0f;
         ImGui::InputFloat("Young's Modulus ", &fea_0, 1.0f, 500.0f,"%.0f");
         Topopt_val::Youngs_Modulus = fea_0;
 
         ImGui::NewLine();
 
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
         static float fea_1 = 0.3f;
         ImGui::InputFloat("Poisson's Ratio ", &fea_1,0.0f,1.0f,"%.2f");
         Topopt_val::poisson = fea_1;
@@ -2360,7 +2369,7 @@ void ImguiApp::show_fea_settings()
     }
     if(ImguiApp::thermal)
     {
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
         static float fea_t = 1.0f;
         ImGui::InputFloat("Conductivity ", &fea_t, 1.0f, 10.0f,"%.2f");
         Topopt_val::conductivity = fea_t;
@@ -2372,31 +2381,29 @@ void ImguiApp::show_fea_settings()
             ImguiApp::fea_settings_set = true;
         }
     }
-
+    ImGui::PopItemWidth();
     ImGui::End();
 }
 
 
 void ImguiApp::show_cg_solver_settings()
 {
-    ImGui::Begin("CG Solver",&ImguiApp::cg_solver_settings);
+    ImGui::Begin("CG Solver",&ImguiApp::cg_solver_settings,ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
 
     ImGui::NewLine();
-
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static int cg_0 = 500;
     ImGui::InputInt("CG Iteration ", &cg_0, 1, 500);
     Topopt_val::iter = cg_0;
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float cg_1 = 0.01f;
     ImGui::InputFloat("End Residual ", &cg_1,0.0f,1.0f,"%.2f");
     Topopt_val::EndRes = cg_1;
-   
+    ImGui::PopItemWidth();
     ImGui::NewLine();
 
     if(!ImguiApp::solver_settings_set)
@@ -2413,27 +2420,25 @@ void ImguiApp::show_cg_solver_settings()
 
 void ImguiApp::show_optimisation_settings()
 {
-    ImGui::Begin("Optimisation Settings",&ImguiApp::optimisation_settings);
+    ImGui::Begin("Optimisation Settings",&ImguiApp::optimisation_settings, ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static int opint_0 = (ImguiApp::thermal) ? 40 : 15;
     ImGui::InputInt("Maximum Iteration ", &opint_0,1,15);
     Topopt_val::MaxOptIter = opint_0;
 
     ImGui::NewLine();
-    
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float op_0 = 3.0f;
     ImGui::InputFloat("Penality Exponent ", &op_0,2.0f,5.0f,"%.2f");
     Topopt_val::pexp = op_0;
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float op_1 = 0.4f;
     ImGui::InputFloat("Volume Fraction  ", &op_1,0.05f,0.95f,"%.2f");
     Topopt_val::VolumeFraction = op_1;
@@ -2441,7 +2446,6 @@ void ImguiApp::show_optimisation_settings()
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float op_2 = (ImguiApp::thermal) ? 1.4 : 3;
     ImGui::InputFloat("Filter Radius  ", &op_2,1.1f,0.0f,"%.2f");
     if(op_2 > 3)
@@ -2453,12 +2457,13 @@ void ImguiApp::show_optimisation_settings()
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
     static float op_3 = 0.002;
     ImGui::InputFloat("Minimum Density  ", &op_3,0.001f,0.0f,"%.3f");
     Topopt_val::MinDens = op_3;
 
     ImGui::NewLine();
+
+    ImGui::PopItemWidth();
 
     if(!ImguiApp::optimisation_settings_set)
     {
@@ -2474,7 +2479,7 @@ void ImguiApp::show_optimisation_settings()
 
 void ImguiApp::show_animation_settings()
 {
-    ImGui::Begin("Animation Settings",NULL);
+    ImGui::Begin("Animation Settings",NULL, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
     ImGui::SetWindowPos(ImVec2(5,50));
     
@@ -2482,7 +2487,7 @@ void ImguiApp::show_animation_settings()
 
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.255);
     
     ImGui::Checkbox("Show Grid Displacement ",&ImguiApp::displace_grid);
 
@@ -2583,7 +2588,7 @@ void ImguiApp::show_animation_settings()
 
 void ImguiApp::show_unit_lattice_settings()
 {
-    ImGui::Begin("Unit Lattice Settings",&ImguiApp::unit_lattice_settings);
+    ImGui::Begin("Unit Lattice Settings",&ImguiApp::unit_lattice_settings, ImGuiWindowFlags_AlwaysVerticalScrollbar);
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
 
@@ -2644,7 +2649,7 @@ void ImguiApp::show_unit_lattice_settings()
 
 void ImguiApp::show_spatial_angle_settings()
 {
-    ImGui::Begin("ANGLE", &spatial_angle_window ); 
+    ImGui::Begin("ANGLE", &spatial_angle_window , ImGuiWindowFlags_AlwaysVerticalScrollbar); 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
     ImGui::SetWindowCollapsed(false,2);
@@ -2710,7 +2715,7 @@ void ImguiApp::show_spatial_angle_settings()
 
 void ImguiApp::show_spatial_period_settings()
 {
-    ImGui::Begin("PERIOD", &spatial_period_window ); 
+    ImGui::Begin("PERIOD", &spatial_period_window , ImGuiWindowFlags_AlwaysVerticalScrollbar); 
 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);
@@ -2723,11 +2728,13 @@ void ImguiApp::show_spatial_period_settings()
     ImGui::RadioButton("Variable Axis", &e, 1); ImGui::SameLine();
     ImGui::RadioButton("Variable Grid", &e, 2);
     ImguiApp::period_type = e;
+
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     
     if(e == 0)
     {
         ImGui::NewLine();
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+        
         static float fp_0 = 40.0f;
         ImGui::InputFloat("Period of Grating ", &fp_0, 0.1f, 100.0f, "%.2f");
         ImguiApp::period_of_grating = fp_0;
@@ -2736,19 +2743,19 @@ void ImguiApp::show_spatial_period_settings()
     else if(e == 1)
     {
         ImGui::NewLine();
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    
         static float fx_0 = 10.0f;
         ImGui::InputFloat("Period X AXIS ", &fx_0, 0.1f, 100.0f, "%.2f");
         ImguiApp::x_period = fx_0;
 
         ImGui::NewLine();
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
         static float fy_0 = 10.0f;
         ImGui::InputFloat("Period Y AXIS ", &fy_0, 0.1f, 100.0f, "%.2f");
         ImguiApp::y_period = fy_0;
 
         ImGui::NewLine();
-        ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
         static float fz_0 = 10.0f;
         ImGui::InputFloat("Period Z AXIS ", &fz_0, 0.1f, 100.0f, "%.2f");
         ImguiApp::z_period = fz_0;
@@ -2756,6 +2763,7 @@ void ImguiApp::show_spatial_period_settings()
 
     }
 
+    ImGui::PopItemWidth();
     spatial_lattice_settings();
 
     ImGui::End();
@@ -2768,14 +2776,14 @@ void ImguiApp::spatial_lattice_settings()
     static bool iso1_bool = false;
     static bool iso2_bool = false;
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+    ImGui::PushItemWidth(ImguiApp::window_extent.x* 0.255);
     static float is_1 = 0.25f;
     ImGui::SliderFloat("IsoValue", &is_1,0.02, 0.98, "%.3f");
     iso_bool = ImGui::IsItemActive();
     ImguiApp::bound_isoVal = is_1;
     ImGui::NewLine();
 
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+   
     static float is_2 = 0.20f;
   
     ImGui::SliderFloat("IsoRange -  ", &is_2,0.01f,is_1 - 0.01,"%.3f");
@@ -2784,12 +2792,14 @@ void ImguiApp::spatial_lattice_settings()
     ImguiApp::bound_isoValone = is_2;
 
     ImGui::NewLine();
-    ImGui::SetNextItemWidth(ImguiApp::window_extent.x* 0.265);
+
     static float is_3 = 0.30f;
     ImGui::SliderFloat("IsoRange +  ", &is_3,is_1 + 0.01 ,0.99f,"%.3f");
     iso2_bool = ImGui::IsItemActive();
     is_3 = std::max(std::min(is_3,0.99f),is_1 + 0.01f);
     ImguiApp::bound_isoValtwo = is_3;
+
+    ImGui::PopItemWidth;
 
     if(iso1_bool || iso2_bool )
     {
@@ -2849,7 +2859,7 @@ void ImguiApp::spatial_lattice_settings()
 
 void ImguiApp::show_export_settings()
 {
-    ImGui::Begin("Export Data", &export_settings ); 
+    ImGui::Begin("Export Data", &export_settings , ImGuiWindowFlags_AlwaysVerticalScrollbar); 
 
     ImGui::SetWindowPos(ImVec2(5,50));
     ImGui::SetWindowSize(window_extent);

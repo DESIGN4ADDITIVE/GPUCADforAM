@@ -969,7 +969,7 @@ void App_Module::getVertexDescriptions_instance(std::vector<VkVertexInputBinding
 void App_Module::getWaitFrameSemaphores(std::vector<VkSemaphore>& wait, std::vector< VkPipelineStageFlags>& waitStages) const {
     if (currentFrame != 0) {
         wait.push_back(v_vkWaitSemaphore);
-        waitStages.push_back(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
+        waitStages.push_back(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT);
     }
 }
 
@@ -1441,9 +1441,29 @@ void App_Module::updateStorageBuffer_three(uint32_t imageIndex, bool load_select
 void App_Module::update_inputevents()
 {
 
-    ImVec2 mouse_pos = ImGui::GetMousePos();
+            int winW, winH, fbW, fbH;
+            glfwGetWindowSize(window, &winW, &winH);
+            glfwGetFramebufferSize(window, &fbW, &fbH);
 
+            // double mouseX, mouseY;
+            // glfwGetCursorPos(window, &mouseX, &mouseY);
+
+            // // Scale logical cursor position to physical Vulkan viewport pixels
+            // double pixelX = mouseX * ((double)fbH / (double)winH);
+            // double pixelY = mouseY * ((double)fbH / (double)winH);
+
+          
+
+
+    ImVec2 mouse_pos = ImGui::GetMousePos();
+    mouse_pos.x *= ((double)fbW / (double)winW);
+    mouse_pos.y *= ((double)fbH / (double)winH);
+    // printf("pix x  %f mouse  x  %f im x  %f  fbw  %d   winw   %d \n",pixelX,mouseX,mouse_pos.x,fbW,winW);
     ImVec2 mouse_pos_val = ImGui::GetMouseDragDelta(2) ;
+    mouse_pos_val.x *= ((double)fbW / (double)winW);
+    mouse_pos_val.y *= ((double)fbH / (double)winH);
+
+    // printf("del x  %f del im x  %f  fbw  %d   winw   %d \n",delX,mouse_pos_val.x,fbW,winW);
 
     VulkanBaseApp::push_constants.mouse_x = mouse_pos.x;
 
@@ -1577,6 +1597,7 @@ void App_Module::update_inputevents()
         
         if(!update_load)
         {
+            
             VulkanBaseApp::push_constants.support = 1 ;
 
             VulkanBaseApp::push_constants.mouse_click = 1 ;
@@ -1584,6 +1605,7 @@ void App_Module::update_inputevents()
             load_selection = true;
 
         }
+       
 
     }
 
@@ -2115,13 +2137,13 @@ void App_Module::createStorageBuffers()
 {
     size_t Verts_num = int((std::max(((ImguiApp::grid_value * 2) * (ImguiApp::grid_value * 2) * (ImguiApp::grid_value * 2) * 4),300000) / 3)) + 3;
     
-    storageBuffers.resize(swapChainImages.size());
+    storageBuffers.resize(max_inflight_frames);
 
-    storageMemory.resize(swapChainImages.size());
+    storageMemory.resize(max_inflight_frames);
 
-    d_cudastorageBuffers.resize(swapChainImages.size());
+    d_cudastorageBuffers.resize(max_inflight_frames);
 
-    d_cudastorageMemory.resize(swapChainImages.size());
+    d_cudastorageMemory.resize(max_inflight_frames);
 
     for (size_t i = 0; i < storageBuffers.size(); i++) 
     {
@@ -2142,13 +2164,13 @@ void App_Module::re_createStorageBuffers()
 {
     size_t Verts_num = int((std::max(((ImguiApp::grid_value * 2) * (ImguiApp::grid_value * 2) * (ImguiApp::grid_value * 2) * 4),300000) / 3)) + 3;
     
-    storageBuffers.resize(swapChainImages.size());
+    storageBuffers.resize(max_inflight_frames);
 
-    storageMemory.resize(swapChainImages.size());
+    storageMemory.resize(max_inflight_frames);
 
-    d_cudastorageBuffers.resize(swapChainImages.size());
+    d_cudastorageBuffers.resize(max_inflight_frames);
 
-    d_cudastorageMemory.resize(swapChainImages.size());
+    d_cudastorageMemory.resize(max_inflight_frames);
 
     for (size_t i = 0; i < storageBuffers.size(); i++) 
     {
@@ -2414,7 +2436,7 @@ void App_Module::fill_storage_buffer_one(VkDevice device,std::vector<VkBuffer> b
         cou++;
     }
 
-    for(int i = 0 ; i < swapChainImages.size(); i++)
+    for(int i = 0 ; i < max_inflight_frames; i++)
     {
         copyBuffer(buffers[i], stagingBuffer,0, nfacets * sizeof(T));
     }
@@ -2745,7 +2767,7 @@ int App_Module::topoinit_struct()
     
     MakeRefStiff_s(RefStiff_s);
     
-    register REAL EleStiff_s[24][24];
+    REAL EleStiff_s[24][24];
     
     //local stiffness matrix develops here 
     MakeEleStiffness_s(EleStiff_s, RefStiff_s,Topopt_val::Youngs_Modulus,Topopt_val::poisson);
@@ -3048,6 +3070,8 @@ int App_Module::toprun_thermal()
     {
 
         cout<<"OptIter "<<OptIter<<endl;
+
+        ImguiApp::Iteration_count = OptIter;
 
         gettimeofday(&t1, 0);
 
@@ -3774,7 +3798,7 @@ int App_Module::unit_lattice()
 
 
 
-    int App_Module::spatial_lattice_run()
+int App_Module::spatial_lattice_run()
 {
     
     float2 *h_lattice_dat;
@@ -4025,7 +4049,7 @@ int App_Module::mainloopone(bool shift)
 
         drawFrame(shift);
         
-        uint32_t FrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+        uint32_t FrmIdx = (currentFrame - 1) % ( max_inflight_frames);
         
         if(ImguiApp::initialise_grid)
         {
@@ -4117,7 +4141,7 @@ int App_Module::mainloopone(bool shift)
         if((vulkan_buffer_created) && ((VulkanBaseApp::push_constants.mouse_click == 1) || (VulkanBaseApp::push_constants.mouse_click == 2) || (VulkanBaseApp::push_constants.mouse_click == -1)))
         {
             
-            uint32_t currentFrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+            uint32_t currentFrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
             if(VulkanBaseApp::max_inflight_frames == 3)
             {
@@ -4137,7 +4161,7 @@ int App_Module::mainloopone(bool shift)
 
             selectt.update_load_group(ImguiApp::load_index,d_loadgroup,ImguiApp::x_load_axis,ImguiApp::y_load_axis,ImguiApp::z_load_axis);
             
-            uint32_t FrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+            uint32_t FrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
             selectt.icon_count(d_cudastorageBuffers[FrmIdx],nfacets, &loadinstance_count, d_facet_active, d_facet_active_scan, "load", d_loadinstance_buffer, triangle_data,
             ImguiApp::load_index,ImguiApp::x_load_axis,ImguiApp::y_load_axis,ImguiApp::z_load_axis, ImguiApp::edit_load );
@@ -4145,7 +4169,7 @@ int App_Module::mainloopone(bool shift)
         }
         if (support_icon && (ImguiApp::new_support))
         {
-            uint32_t FrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+            uint32_t FrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
             selectt.icon_count(d_cudastorageBuffers[FrmIdx],nfacets, &supportinstance_count, d_facet_active, d_facet_active_scan, "support", d_supportinstance_buffer, triangle_data,
             ImguiApp::load_index,ImguiApp::x_load_axis,ImguiApp::y_load_axis,ImguiApp::z_load_axis, ImguiApp::edit_load);
@@ -4154,7 +4178,7 @@ int App_Module::mainloopone(bool shift)
 
         if(ImguiApp::compute_load_icon && load_icon)
         {
-            uint32_t FrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+            uint32_t FrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
             selectt.icon_count(d_cudastorageBuffers[FrmIdx],nfacets, &loadinstance_count, d_facet_active, d_facet_active_scan, "load", d_loadinstance_buffer, triangle_data,
             ImguiApp::load_index,ImguiApp::x_load_axis,ImguiApp::y_load_axis,ImguiApp::z_load_axis, ImguiApp::edit_load);
@@ -4163,7 +4187,7 @@ int App_Module::mainloopone(bool shift)
         }
         if(ImguiApp::compute_support_icon && support_icon)
         {
-            uint32_t FrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+            uint32_t FrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
             selectt.icon_count(d_cudastorageBuffers[FrmIdx],nfacets, &supportinstance_count, d_facet_active, d_facet_active_scan, "support", d_supportinstance_buffer, triangle_data,
             ImguiApp::load_index,ImguiApp::x_load_axis,ImguiApp::y_load_axis,ImguiApp::z_load_axis, ImguiApp::edit_load);
@@ -4182,7 +4206,7 @@ int App_Module::mainloopone(bool shift)
                 
                 checkCudaErrors(cudaMemset(d_selection2, 0.0, (NumX2 * NumY2 * NumZ2) * sizeof(*d_selection2)));
 
-                uint32_t currentFrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+                uint32_t currentFrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
                 selectt.facet_to_points(d_cudastorageBuffers[currentFrmIdx],triangle_data,nfacets,d_us,update_load,update_support,clear_load,clear_support,
                 gridSizeShifttwo,gridSizeMasktwo,NumX2,NumY2,vol_topo ,d_selection2,0.0);
@@ -4214,7 +4238,7 @@ int App_Module::mainloopone(bool shift)
 
                 checkCudaErrors(cudaMemset(d_selection2, 0.0, (NumX2 * NumY2 * NumZ2) * sizeof(*d_selection2)));
                 
-                uint32_t currentFrmIdx = (currentFrame - 1) % ( swapChainImages.size());
+                uint32_t currentFrmIdx = (currentFrame - 1) % ( max_inflight_frames);
 
                 selectt.facet_to_points(d_cudastorageBuffers[currentFrmIdx],triangle_data,nfacets,d_us,update_load,update_support,clear_load,clear_support,
                 gridSizeShifttwo,gridSizeMasktwo,NumX2,NumY2,vol_topo ,d_selection2,0.0);
@@ -4787,7 +4811,7 @@ int App_Module::mainloopone(bool shift)
             ImguiApp::data_cleared = true;
             
         }
-        
+         
     }
 
     

@@ -35,6 +35,14 @@ GPUs (GPGPU).
 *Application tested with CUDA version 12.3*
 
 # Dear ImGui
+
 *https://github.com/ocornut/imgui*
 
 Bloat-free Graphical User interface for C++ with minimal dependencies
+
+# glslc 
+
+*https://github.com/google/shaderc/tree/main/glslc*
+
+glslc - A command-line GLSL/HLSL to SPIR-V compiler with Clang-compatible arguments.
+

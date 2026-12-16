@@ -49,7 +49,8 @@ layout(location = 0) in vec4 posit[];
 layout(location = 1) in vec4 norm[];
 layout(location = 2) in float field[];
 
-layout (location = 1) out vec4 fragColor;
+layout (location = 0) out vec4 fragColor;
+layout (location = 1) out int  prim_id;
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -93,6 +94,7 @@ vec4 colormap(float x) {
 void main(void)
 {	
 
+    prim_id = gl_PrimitiveIDIn;
 
 	for(int i = 0; i < 3 ; i++)
 	{
@@ -124,8 +126,6 @@ void main(void)
 
 
 		gl_ViewportIndex =gl_InvocationID;
-
-		gl_PrimitiveID = gl_PrimitiveIDIn;
         
 		EmitVertex();
 	}

@@ -1,4 +1,4 @@
-# GPUCADforAM   
+# GPUCADforAM_dev
 
 ![Lattice Analysis Demo](https://github.com/DESIGN4ADDITIVE/GPUCADforAM/blob/main/Outputs/Lattice_Analysis.gif "GPUCADforAM")
    
@@ -26,11 +26,14 @@ Users should have a GPU device with atleast 8 gb memory. It may run on lower end
 
 
 ## Prerequisite
-1. Install CUDA Toolkit (Cuda - GPU programming)
-2. Install GLFW (Window Manager)
-3. Install Vulkan (New generation Cross platform API for 3D graphics)
-   
-   Please follow the steps here for Ubuntu 22.04 (Jammy Jellyfish) Vulkan SDK installation - https://vulkan.lunarg.com/doc/view/1.3.268.0/linux/getting_started_ubuntu.html
+1. Operating System- Ubuntu 26.04
+2. Install Nvidia Driver (Version - 620.73.04) 
+3. Install CUDA Toolkit (Version 13.5)
+4. Install GLFW 
+   'sudo apt install libglfw3 libglfw3-dev'
+5. Install glslc
+   'sudo apt install glslc'
+5. Download and Extract VulkanSDK in 'Download' folder (Version vulkansdk-linux-x86_64-1.4.363.1.tar.xz). If not in Download folder paste the path before '/1.4.363.1/x86_64/bin' , '/1.4.363.1/x86_64/lib' and '/1.4.363.1/setup-env.sh' in 'Makefile' line 36, 37 and 287 respectively.
 
 For more details please check DEPENDENCIES.md file.
 
@@ -43,13 +46,16 @@ For more details please check DEPENDENCIES.md file.
 6. In the ' Makefile ' provide the compute capability value in 'CURRENT_SM ' (here 8.9 so '89'). You can either use the link ' https://developer.nvidia.com/cuda-gpus ' or the command ' nvidia-smi --query-gpu=gpu_name,compute_cap --format=csv '
 7. Next type ' make all '
 8. Check for an output you get in the terminal  message is ' Compilation Completed! ' for a successful compilation.
-9. Got to 'GPUCADforAM/bin' folder. Open a command terminal within the folder and type './GPUCADforAM' or double click on the executable 'GPUCADforAM'.
+9. Type 'make test'. App Wiindow will open and user can start working
+
+
 ## Support DESIGN4ADDITIVE
+
 If you wish to support **GPUCADforAM** opensource project , You are Welcome! 
 
 ## Demo - Installation 
 
-[![IMAGE ALT TEXT](http://img.youtube.com/vi/VFgrwhIZFUg/0.jpg)](http://www.youtube.com/watch?v=VFgrwhIZFUg "GPUCADforAM")
+
 
 ## Demo - Primitive Modelling
 

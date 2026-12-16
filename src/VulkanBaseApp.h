@@ -8,6 +8,7 @@
 
 #include <string>
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_beta.h>
 
 #define GLFW_INCLUDE_VULKAN
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
@@ -174,10 +175,10 @@ protected:
     GLFWwindow *window;
 
     const GLFWvidmode* videoMode;
+
     static int screen_width;
     static int screen_height;
-    int w_width;
-    int w_height;
+
 
     
  

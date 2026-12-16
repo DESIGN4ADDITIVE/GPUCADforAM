@@ -52,10 +52,8 @@ bool VulkanBaseApp::cuda_side_done = false;
 
 
 
-
-
 static const char *validationLayers[] = { "VK_LAYER_KHRONOS_validation" };
-uint VulkanBaseApp::max_inflight_frames = 3;
+uint VulkanBaseApp::max_inflight_frames = 2;
 
 
 
@@ -80,8 +78,6 @@ void VulkanBaseApp::resizeCallback(GLFWwindow *window, int width, int height)
 {
     VulkanBaseApp *app = reinterpret_cast<VulkanBaseApp *>(glfwGetWindowUserPointer(window));
     app->framebufferResized = true;
-    app->w_width = width;
-    app->w_height = height;
 }
 
 static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity, VkDebugUtilsMessageTypeFlagsEXT messageType, const VkDebugUtilsMessengerCallbackDataEXT *pCallbackData, void *pUserData)
@@ -266,19 +262,31 @@ void VulkanBaseApp::initWindow()
 
     GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
     videoMode = glfwGetVideoMode(primaryMonitor);
+    float xx_scale, yy_scale;
+    glfwGetMonitorContentScale(primaryMonitor,&xx_scale,&yy_scale);
 
-    VulkanBaseApp::screen_width = videoMode->width * 0.8;
-    VulkanBaseApp::screen_height = videoMode->height *0.8;
+    VulkanBaseApp::screen_width = videoMode->width * 0.6;
+    VulkanBaseApp::screen_height = videoMode->height * 0.6;
+    float main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
 
-    ImguiApp::window_extent = {videoMode->width * 0.3f,videoMode->height * 0.7f};
 
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-    window = glfwCreateWindow(screen_width,screen_height , appName.c_str(), nullptr, nullptr);
+
+
+    
+    window = glfwCreateWindow(videoMode->width * 0.6f,videoMode->height * 0.6f , appName.c_str(), nullptr, nullptr);
     glfwSetWindowUserPointer(window, this);
+    
     glfwSetFramebufferSizeCallback(window, resizeCallback);
     glfwSetInputMode(window, GLFW_STICKY_MOUSE_BUTTONS, GL_FALSE);
-   
+
+    glfwMakeContextCurrent(window);
+
+    glfwGetFramebufferSize(window,&screen_width,&screen_height);
+
+    ImguiApp::window_extent = {videoMode->height * 0.4f, videoMode->height * 0.5f};
+
 
     
 }
@@ -334,29 +342,32 @@ void VulkanBaseApp::initImgui()
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;      // Enable Gamepad Controls
         io.Fonts->AddFontFromFileTTF("../src/fonts/Cousine-Regular.ttf",25);
         // Setup Dear ImGui style
-        ImGui::StyleColorsDark();
+        
         ImGuiStyle& style = ImGui::GetStyle();
+        ImGui::StyleColorsDark();
         style.Colors[ImGuiCol_MenuBarBg] = ImVec4(0.14f, 0.24f, 0.24f, 1.00f);
         
         ImGui_ImplGlfw_InitForVulkan(window,true);
 
-        ImGui_ImplVulkan_InitInfo init_info;
+        
+
+        ImGui_ImplVulkan_InitInfo init_info = {};
 
         init_info.Instance = instance;
         init_info.PhysicalDevice = physicalDevice;
         init_info.Device = device;
         init_info.QueueFamily = graphic_queue_index;
         init_info.Queue = graphicsQueue;
-        init_info.PipelineCache = VK_NULL_HANDLE;
+        
+        //init_info.PipelineCache = VK_NULL_HANDLE;
         init_info.DescriptorPool = descriptorPool;
-        init_info.RenderPass = renderPass;
-        init_info.Subpass = 1;
-        init_info.MinImageCount = max_inflight_frames;
+        init_info.PipelineInfoMain.RenderPass = renderPass;
+        init_info.PipelineInfoMain.Subpass = 1;
+        init_info.MinImageCount = 2;
         init_info.ImageCount = max_inflight_frames;
-        init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+        init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         init_info.Allocator = nullptr;
         init_info.CheckVkResultFn = check_vk_result;
-        init_info.MinAllocationSize = 1024*1024;
         ImGui_ImplVulkan_Init(&init_info);
 
 }
@@ -431,10 +442,10 @@ void VulkanBaseApp::createInstance()
     VkApplicationInfo appInfo = {};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName = appName.c_str();
-    appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+    appInfo.applicationVersion = VK_MAKE_VERSION(1, 4, 0);
     appInfo.pEngineName = "No Engine";
-    appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-    appInfo.apiVersion = VK_API_VERSION_1_2;
+    appInfo.engineVersion = VK_MAKE_VERSION(1, 4, 0);
+    appInfo.apiVersion = VK_API_VERSION_1_4;
 
     VkInstanceCreateInfo createInfo = {};
     createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -453,9 +464,12 @@ void VulkanBaseApp::createInstance()
        
         if (enableValidation) {
             exts.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
-           
+
         }
+        
     }
+
+    
 
     createInfo.enabledExtensionCount = static_cast<uint32_t>(exts.size());
     createInfo.ppEnabledExtensionNames = exts.data();
@@ -657,21 +671,60 @@ void VulkanBaseApp::createDevice()
     VkDeviceCreateInfo createInfo = {};
     createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 
+
+// For Vulkan 1.1 features
+VkPhysicalDeviceVulkan11Features features11 = {};
+features11.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+
+// For Vulkan 1.2 features
+VkPhysicalDeviceVulkan12Features features12 = {};
+features12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+
+// For Vulkan 1.3 features
+VkPhysicalDeviceVulkan13Features features13 = {};
+features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+
+// For Vulkan 1.4 features
+VkPhysicalDeviceVulkan14Features features14 = {};
+features14.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
+
+// Chain them together
+features14.pNext = &features13;
+features13.pNext = &features12;
+features12.pNext = &features11;
+
+    // 2. Chain it into VkPhysicalDeviceFeatures2 (or directly into VkDeviceCreateInfo.pNext)
+    VkPhysicalDeviceFeatures2 features2{};
+    features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+    features2.pNext = &features14;
+    features2.features.geometryShader = true;
+    features2.features.fillModeNonSolid = true;
+    features2.features.multiViewport = true;
+    features2.features.wideLines = true;
+    features2.features.shaderTessellationAndGeometryPointSize = true;
+    features2.features.fragmentStoresAndAtomics = true;
+    features2.features.vertexPipelineStoresAndAtomics = true;
+
+    vkGetPhysicalDeviceFeatures2(physicalDevice, &features2);
+
+    createInfo.pNext = &features2;
+
     createInfo.pQueueCreateInfos = queueCreateInfos.data();
     createInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
 
-    createInfo.pEnabledFeatures = &deviceFeatures;
+    createInfo.pEnabledFeatures = nullptr;
 
     std::vector<const char *> deviceExtensions = getRequiredDeviceExtensions();
     deviceExtensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     deviceExtensions.push_back(VK_KHR_SHADER_NON_SEMANTIC_INFO_EXTENSION_NAME);
+
     
     createInfo.enabledExtensionCount = static_cast<uint32_t>(deviceExtensions.size());
     createInfo.ppEnabledExtensionNames = deviceExtensions.data();
 
     if (enableValidation) {
-        createInfo.enabledLayerCount = static_cast<uint32_t>(countof(validationLayers));
-        createInfo.ppEnabledLayerNames = validationLayers;
+        createInfo.enabledLayerCount = 0;
+        createInfo.ppEnabledLayerNames = nullptr;
     }
     else {
         createInfo.enabledLayerCount = 0;
@@ -740,7 +793,7 @@ static VkPresentModeKHR chooseSwapPresentMode(const std::vector<VkPresentModeKHR
 static VkExtent2D chooseSwapExtent(GLFWwindow *window, const VkSurfaceCapabilitiesKHR& capabilities)
 {
     if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) {
-        return capabilities.currentExtent;    
+        return capabilities.currentExtent;  
     }
     else {
         int width = 0, height = 0;
@@ -778,25 +831,7 @@ void VulkanBaseApp::createSwapChain()
         if (capabilities.minImageCount > 0 && imageCount < capabilities.minImageCount) {
             imageCount = capabilities.minImageCount;
         }
-        
-        if(imageCount >= 3)
-        {
-            max_inflight_frames = 3;
-            imageCount = 3;
-        }
-        else if(imageCount >= 2)
-        {
-            max_inflight_frames = 2;
-            imageCount = 2;
-        }
-        else
-        {
-            throw std::runtime_error("'Imagecount' and 'max_inflight_frames' value should be either '3' or '2'");
-        }
-
-        printf("Image count  %u  \n\n",imageCount);
-        printf("Max Inflight Frames  %u  \n\n",max_inflight_frames);
-        
+              
     }
 
     swapChainFormat = format.format;
@@ -862,6 +897,7 @@ void VulkanBaseApp::createSwapChain()
     }
 
     vkGetSwapchainImagesKHR(device, swapChain, &imageCount, nullptr);
+    printf("Image count %u , max frames %u \n",imageCount,max_inflight_frames);
     swapChainImages.resize(imageCount);
     vkGetSwapchainImagesKHR(device, swapChain, &imageCount, swapChainImages.data());
 
@@ -973,7 +1009,7 @@ void VulkanBaseApp::createRenderPass()
     colorAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     colorAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     colorAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    colorAttachment.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    colorAttachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
     VkAttachmentReference colorAttachmentRef = {};
     colorAttachmentRef.attachment = 1;
@@ -986,11 +1022,11 @@ void VulkanBaseApp::createRenderPass()
     VK_IMAGE_TILING_OPTIMAL, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);
     depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
     depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-    depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
     depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    depthAttachment.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+    depthAttachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
     VkAttachmentReference depthAttachmentRef = {};
     depthAttachmentRef.attachment = 2;
@@ -1020,52 +1056,55 @@ void VulkanBaseApp::createRenderPass()
     subpassDescriptions[1].inputAttachmentCount = 2;
     subpassDescriptions[1].pInputAttachments = inputReferences;
 
-    VkSubpassDependency dependency_0 = {};
-    dependency_0.srcSubpass = VK_SUBPASS_EXTERNAL;
-    dependency_0.dstSubpass = 0;
+ 
 
-    dependency_0.srcStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
-    dependency_0.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT ;
-
-    dependency_0.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT ;
-    dependency_0.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT ;
-
-    dependency_0.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
-
-
-    VkSubpassDependency dependency_1 = {};
-    dependency_1.srcSubpass = 0;
-    dependency_1.dstSubpass = 1;
-    dependency_1.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT ;
-    dependency_1.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-
-    dependency_1.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT ;
-    dependency_1.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT;
     
+
+VkSubpassDependency dependency_0 = {};
+		dependency_0.srcSubpass = VK_SUBPASS_EXTERNAL;
+		dependency_0.dstSubpass = 0;
+		dependency_0.srcStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT  | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+		dependency_0.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+		dependency_0.srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+		dependency_0.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+		dependency_0.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
+
+VkSubpassDependency dependency_1 = {};
+    dependency_1.srcSubpass = VK_SUBPASS_EXTERNAL;
+    dependency_1.dstSubpass = 1;
+    dependency_1.srcStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
+    dependency_1.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT ;
+    dependency_1.srcAccessMask = 0;
+    dependency_1.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT ;
     dependency_1.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
-
-    VkSubpassDependency dependency_2 = {};
-    dependency_2.srcSubpass = 0;
-    dependency_2.dstSubpass = 1;
-    dependency_2.srcStageMask = VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-    dependency_2.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
-
-    dependency_2.srcAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-    dependency_2.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
+        
+VkSubpassDependency dependency_2 = {};
+	dependency_2.srcSubpass = 0;
+	dependency_2.dstSubpass = 1;
+    dependency_2.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT |VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    dependency_2.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT ;
+    dependency_2.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+    dependency_2.dstAccessMask = VK_ACCESS_INPUT_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT ;
     dependency_2.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
 
-    VkSubpassDependency dependency_3 = {};
+
+
+
+VkSubpassDependency dependency_3 = {};
     dependency_3.srcSubpass = 1;
     dependency_3.dstSubpass = VK_SUBPASS_EXTERNAL;
     
-    dependency_3.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-    dependency_3.dstStageMask = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-    dependency_3.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT;
-    dependency_3.dstAccessMask = 0; 
-    dependency_3.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
+    dependency_3.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT |  VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    dependency_3.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_INPUT_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+  
+    dependency_3.dstStageMask =  VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    dependency_3.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+    
+		
+	dependency_3.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
 
 
-    VkSubpassDependency dependencies[]= {dependency_0,dependency_1, dependency_2,dependency_3};
+    VkSubpassDependency dependencies[]= {dependency_0,dependency_1,dependency_2, dependency_3};
     VkRenderPassCreateInfo renderPassInfo = {};
     renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
     renderPassInfo.attachmentCount = countof(attachments);
@@ -1146,7 +1185,7 @@ void VulkanBaseApp::createDescriptorSetLayoutread()
     uboLayoutdepthBinding.pImmutableSamplers = nullptr;
     uboLayoutdepthBinding.stageFlags =  VK_SHADER_STAGE_FRAGMENT_BIT ;
 
-    std::vector<VkDescriptorSetLayoutBinding> ubo_bindingg = {uboLayoutBinding, uboLayoutstorageBinding, uboLayoutcolorBinding, uboLayoutdepthBinding  };
+    std::vector<VkDescriptorSetLayoutBinding> ubo_bindingg = {uboLayoutBinding, uboLayoutstorageBinding, uboLayoutcolorBinding, uboLayoutdepthBinding };
 
     VkDescriptorSetLayoutCreateInfo layoutInfo = {};
     layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
@@ -1753,7 +1792,7 @@ void VulkanBaseApp::createGraphicsPipeline()
 
 void VulkanBaseApp::createFramebuffers()
 {
-    swapChainFramebuffers.resize(swapChainImageViews.size());
+    swapChainFramebuffers.resize(swapChainImages.size());
     VkImageView attachments[3];
     VkFramebufferCreateInfo framebufferInfo = {};
     framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
@@ -1794,13 +1833,13 @@ void VulkanBaseApp::createCommandPool()
 void VulkanBaseApp::createDepthResources()
 {
     
-    depthImages.resize(swapChainImages.size());
-    depthImageMemory.resize(swapChainImages.size());
-    depthImageViews.resize(swapChainImages.size());
+    depthImages.resize(max_inflight_frames);
+    depthImageMemory.resize(max_inflight_frames);
+    depthImageViews.resize(max_inflight_frames);
     VkFormat depthFormat = findSupportedFormat(physicalDevice,
     { VK_FORMAT_D32_SFLOAT, VK_FORMAT_D32_SFLOAT_S8_UINT, VK_FORMAT_D24_UNORM_S8_UINT },
     VK_IMAGE_TILING_OPTIMAL, VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);
-    for(int i = 0; i < swapChainImages.size(); i++)
+    for(int i = 0; i < max_inflight_frames; i++)
     {
         createImage(physicalDevice, device, swapChainExtent.width, swapChainExtent.height, depthFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT , VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, depthImages[i], depthImageMemory[i]);
         depthImageViews[i] = createImageView(device, depthImages[i], depthFormat, VK_IMAGE_ASPECT_DEPTH_BIT );
@@ -1809,11 +1848,11 @@ void VulkanBaseApp::createDepthResources()
 
 void VulkanBaseApp::createColorResources()
 {
-    colorImages.resize(swapChainImages.size());
-    colorImageMemory.resize(swapChainImages.size());
-    colorImageViews.resize(swapChainImages.size());
+    colorImages.resize(max_inflight_frames);
+    colorImageMemory.resize(max_inflight_frames);
+    colorImageViews.resize(max_inflight_frames);
     VkFormat colorFormat = VK_FORMAT_B8G8R8A8_UNORM;
-    for(int i = 0; i < swapChainImages.size(); i++)
+    for(int i = 0; i < max_inflight_frames; i++)
     {
         createImage(physicalDevice, device, swapChainExtent.width, swapChainExtent.height, colorFormat, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT , VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, colorImages[i], colorImageMemory[i]);
         colorImageViews[i] = createImageView(device, colorImages[i], colorFormat, VK_IMAGE_ASPECT_COLOR_BIT );
@@ -1828,8 +1867,8 @@ void VulkanBaseApp::createUniformBuffers()
 {
     VkDeviceSize size = getUniformSize();
     if (size > 0) {
-        uniformBuffers.resize(swapChainImages.size());
-        uniformMemory.resize(swapChainImages.size());
+        uniformBuffers.resize(max_inflight_frames);
+        uniformMemory.resize(max_inflight_frames);
         for (size_t i = 0; i < uniformBuffers.size(); i++) {
             createBuffer(getUniformSize(),
                          VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
@@ -1841,7 +1880,7 @@ void VulkanBaseApp::createUniformBuffers()
 
 void VulkanBaseApp::createDescriptorPool()
 {
-    std::array<VkDescriptorPoolSize, 5> poolSizes{};
+    std::array<VkDescriptorPoolSize, 6> poolSizes{};
 
     poolSizes[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
     poolSizes[0].descriptorCount = static_cast<uint32_t>(max_inflight_frames);
@@ -1856,8 +1895,10 @@ void VulkanBaseApp::createDescriptorPool()
     poolSizes[3].descriptorCount = static_cast<uint32_t>(max_inflight_frames);
 
 
-    poolSizes[4].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    poolSizes[4].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
     poolSizes[4].descriptorCount = static_cast<uint32_t>(max_inflight_frames *4);
+    poolSizes[5].type = VK_DESCRIPTOR_TYPE_SAMPLER;
+    poolSizes[5].descriptorCount = static_cast<uint32_t>(max_inflight_frames *4);
 
     VkDescriptorPoolCreateInfo poolInfo{};
     poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
@@ -1882,9 +1923,9 @@ void VulkanBaseApp::createDescriptorSets()
     allocInfo.pSetLayouts = &descriptorSetLayout;
 
 
-    descriptorSets.resize(swapChainImages.size());
+    descriptorSets.resize(max_inflight_frames);
 
-    for(int i = 0; i < swapChainImages.size();i++)
+    for(int i = 0; i < max_inflight_frames;i++)
     {
         
         if (vkAllocateDescriptorSets(device, &allocInfo, &descriptorSets[i]) != VK_SUCCESS) 
@@ -1936,9 +1977,9 @@ void VulkanBaseApp::createDescriptorSetsread()
     allocInfo.descriptorSetCount = 1;
     allocInfo.pSetLayouts = &descriptorSetLayoutread;
 
-    descriptorSetsread.resize(swapChainImages.size());
+    descriptorSetsread.resize(max_inflight_frames);
 
-    for (size_t i = 0; i < swapChainImages.size(); i++) 
+    for (size_t i = 0; i < max_inflight_frames; i++) 
     {
         if (vkAllocateDescriptorSets(device, &allocInfo, &descriptorSetsread[i]) != VK_SUCCESS) 
         {
@@ -2011,7 +2052,7 @@ void VulkanBaseApp::createDescriptorSetsread()
 void VulkanBaseApp::update_attachment_descriptor_sets()
 {
 
-      for (size_t i = 0; i < swapChainImages.size(); i++) 
+    for (size_t i = 0; i < max_inflight_frames; i++) 
     {
         VkDescriptorBufferInfo bufferInfo = {};
         bufferInfo.offset = 0;
@@ -2046,12 +2087,7 @@ void VulkanBaseApp::update_attachment_descriptor_sets()
 
     }
     
-    
-    
-    
-    
-    
-    for (size_t i = 0; i < swapChainImages.size(); i++) 
+    for (size_t i = 0; i < max_inflight_frames; i++) 
     {
         
         
@@ -2140,7 +2176,7 @@ void VulkanBaseApp::createCommandBuffers()
 
 void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t image_index, uint32_t currentFrame)
 {
-   
+    
         VkCommandBufferBeginInfo beginInfo = {};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
         beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -2209,8 +2245,8 @@ void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t
                 else
                 {
                     vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelines.graphicsPipeline);
-                    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSets[currentFrame], 0, nullptr);
-                    fillRenderingCommandBuffer(commandBuffer);
+                    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayout, 0, 1, &descriptorSets[currentFrame], 0, nullptr);         
+                    fillRenderingCommandBuffer(commandBuffer);                   
                 }
                
             }
@@ -2261,7 +2297,7 @@ void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t
     
     
         vkCmdNextSubpass(commandBuffer, VK_SUBPASS_CONTENTS_INLINE);
- 
+        
         if(ImguiApp::vulkan_buffer_created)
         {
             
@@ -2345,14 +2381,14 @@ void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t
                         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelines.graphicsPipelineread);
                         
                     }
-                    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayoutread, 0, 1, &descriptorSetsread[currentFrame], 0, nullptr);
-                    fillRenderingCommandBuffer_subpass1(commandBuffer);
+                    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipelineLayoutread, 0, 1, &descriptorSetsread[currentFrame], 0, nullptr);                   
+                    fillRenderingCommandBuffer_subpass1(commandBuffer);                   
                 }
            
             }
         }
 
-      
+        
         ImGui_ImplVulkan_NewFrame();
 
         ImGui_ImplGlfw_NewFrame();
@@ -3077,14 +3113,14 @@ void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t
         }
 
         ImguiApp::mouse_wheel = ImGui::GetIO().MouseWheel; 
-
-   
+  
+        
         ImGui::Render();
         
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(),commandBuffer,NULL);
  
         //////////////////////////////////////////////////////////////////////////////////////////////////////////////
- 
+    
         vkCmdEndRenderPass(commandBuffer);
 
         if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) 
@@ -3092,7 +3128,6 @@ void VulkanBaseApp::updatecommandBuffers(VkCommandBuffer commandBuffer, uint32_t
             throw std::runtime_error("failed to record command buffer!");
         }
      
-   
 }
 
 
@@ -3113,13 +3148,19 @@ void VulkanBaseApp::createSyncObjects()
         if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) != VK_SUCCESS) {
             throw std::runtime_error("Failed to create image available semaphore!");
         }
-        if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != VK_SUCCESS) {
-            throw std::runtime_error("Failed to create render Finished semaphore!");
-        }
+
         if (vkCreateFence(device, &fenceInfo, nullptr, &inFlightFences[i]) != VK_SUCCESS) {
             throw std::runtime_error("Failed to create inflight fence!");
         }
         
+    }
+        
+    for (size_t i = 0; i < swapChainImages.size(); i++) {
+
+        if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != VK_SUCCESS) 
+        {
+            throw std::runtime_error("Failed to create render Finished semaphore!");
+        }
     }
 }
 
@@ -3365,17 +3406,17 @@ void VulkanBaseApp::drawFrame(bool shift)
     }
 
     size_t currentFrameIdx = currentFrame % max_inflight_frames;
-
+  
     ////wait for fence to get signalled state ///////////////
     VkResult fen_result = vkWaitForFences(device, 1, &inFlightFences[currentFrameIdx], VK_TRUE, std::numeric_limits<uint64_t>::max());
 
-    uint32_t imageIndex = 0;
+    uint32_t imageIndex;
 
     VkResult result;
   
     //signal imageAvailableSemaphores ////
     result = vkAcquireNextImageKHR(device, swapChain, std::numeric_limits<uint64_t>::max(), imageAvailableSemaphores[currentFrameIdx], VK_NULL_HANDLE, &imageIndex);
-    
+
     if ((result == VK_ERROR_OUT_OF_DATE_KHR) || (result == VK_SUBOPTIMAL_KHR) || framebufferResized)
     {
         /////imageAvailableSemaphores[currentFrameIdx] can be in signalled stage will cause 
@@ -3405,22 +3446,19 @@ void VulkanBaseApp::drawFrame(bool shift)
     }
 
 
-    /////Updateing Mouse and GUI events////
+
     update_inputevents();
 
-    ///Model View Projection Matrix updation///
+
     updateUniformBuffer(currentFrameIdx,shift);
 
 
   ///////////////////////////////////////////////////////////////////////////////////////////////
     vkResetCommandBuffer(commandBuffers[currentFrameIdx], /*VkCommandBufferResetFlagBits*/ 0);
-    /////command begin and end . Recording command buffer////////////////
+
     updatecommandBuffers(commandBuffers[currentFrameIdx],imageIndex,currentFrameIdx);
 
 
-
-    /////Reset fence to unsignalled state for vkQueueSubmit to work and after completion to 
-    /////signal the fence for the CPU to work////////////////////////
     vkResetFences(device, 1, &inFlightFences[currentFrameIdx]);
 
     VkSubmitInfo submitInfo = {};
@@ -3431,10 +3469,10 @@ void VulkanBaseApp::drawFrame(bool shift)
     
     ////wait for imageAvailableSemaphores to complete the stage specified in waitstages ////
     waitSemaphores.push_back(imageAvailableSemaphores[currentFrameIdx]);
-    waitStages.push_back(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
+    waitStages.push_back(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT);
     ////from cuda semaphore - cuda will wait until vulkan complete the waiting stage////
     getWaitFrameSemaphores(waitSemaphores, waitStages);
-
+    
     std::vector<VkSemaphore> signalSemaphores;
 
     ///signal renderFinishedSemaphore ////////
@@ -3455,13 +3493,12 @@ void VulkanBaseApp::drawFrame(bool shift)
     submitInfo.commandBufferCount = 1;
     submitInfo.pCommandBuffers = &commandBuffers[currentFrameIdx];
 
-    /////////fence is signalled in vkQueueSubmit to start CPU work ///////////
 
-    ///wait semaphore to be in wait mode until respective stage completes then  command buffers start execution. All signall semaphore will be signalled 
-    ///once command buffer complete execution of commands///////////////
     VkResult res = vkQueueSubmit(graphicsQueue, 1, &submitInfo, inFlightFences[currentFrameIdx]);
     /////Signalling cuda semaphore process success/////
     VulkanBaseApp::cuda_side_done = true;
+
+    
 
     if  (res != VK_SUCCESS) {
         
@@ -3499,7 +3536,8 @@ void VulkanBaseApp::drawFrame(bool shift)
     }
 
     currentFrame++;
-  
+
+    
 }
 
 
@@ -3507,7 +3545,7 @@ void VulkanBaseApp::cleanSwapChain_data()
 {
     cleanupSyncObjects();
     
-    for (size_t i = 0; i < swapChainImages.size(); i++) {
+    for (size_t i = 0; i < max_inflight_frames; i++) {
         if (depthImageViews[i] != VK_NULL_HANDLE) {
             vkDestroyImageView(device, depthImageViews[i], nullptr);
         }
@@ -3522,7 +3560,7 @@ void VulkanBaseApp::cleanSwapChain_data()
     depthImages.clear();
     depthImageMemory.clear();
 
-    for (size_t i = 0; i < swapChainImages.size(); i++) 
+    for (size_t i = 0; i < max_inflight_frames; i++) 
     {
         if (colorImageViews[i] != VK_NULL_HANDLE) {
             vkDestroyImageView(device, colorImageViews[i], nullptr);
@@ -3576,7 +3614,7 @@ void cleanupUnsafeSemaphore( VkQueue queue, VkSemaphore semaphore ){
 void VulkanBaseApp::cleanupSwapChain()
 {
       
-    for (size_t i = 0; i < swapChainImages.size(); i++) {
+    for (size_t i = 0; i < max_inflight_frames; i++) {
         if (depthImageViews[i] != VK_NULL_HANDLE) {
             vkDestroyImageView(device, depthImageViews[i], nullptr);
         }
@@ -3588,7 +3626,7 @@ void VulkanBaseApp::cleanupSwapChain()
         }
     }
 
-    for (size_t i = 0; i < swapChainImages.size(); i++) 
+    for (size_t i = 0; i < max_inflight_frames; i++) 
     {
         if (colorImageViews[i] != VK_NULL_HANDLE) {
             vkDestroyImageView(device, colorImageViews[i], nullptr);
@@ -3714,10 +3752,14 @@ void VulkanBaseApp::clean_up()
 
 void VulkanBaseApp::cleanupSyncObjects() {
     for (size_t i = 0; i < max_inflight_frames; i++) {
-        vkDestroySemaphore(device, renderFinishedSemaphores[i], nullptr);
+        
         vkDestroySemaphore(device, imageAvailableSemaphores[i], nullptr);
         vkDestroyFence(device, inFlightFences[i], nullptr);
     }
+    for (size_t i = 0; i < swapChainImages.size(); i++) {
+        vkDestroySemaphore(device, renderFinishedSemaphores[i], nullptr);
+    }
+    
 }
 
 void VulkanBaseApp::recreateSwapChain()
@@ -3737,7 +3779,9 @@ void VulkanBaseApp::recreateSwapChain()
         return;
     } 
     else {
-
+        VulkanBaseApp::screen_width = width;
+        VulkanBaseApp::screen_height = height;
+        ImguiApp::window_extent = {videoMode->width * 0.4f, videoMode->height * 0.6f};
         VulkanBaseApp::is_minimised = false;
     }
 
@@ -3764,7 +3808,6 @@ void VulkanBaseApp::recreateSwapChain()
             VulkanBaseApp::swapchain_ready = true;
 
         }
-
     }
 
 
